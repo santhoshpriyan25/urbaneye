@@ -9,4 +9,6 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /src/target/civicpulse-backend-1.0.0.jar app.jar
 EXPOSE 8080
+# Free hosting tiers have ~512 MB RAM
+ENV JAVA_TOOL_OPTIONS="-Xmx384m -XX:+UseSerialGC"
 ENTRYPOINT ["java", "-jar", "app.jar"]
