@@ -1,0 +1,48 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: civicpulse
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/civicpulse}
+    username: ${DB_USERNAME:civicpulse}
+    password: ${DB_PASSWORD:civicpulse}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 35MB
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-dev-only-secret-key-civicpulse-0123456789abcdef}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  storage:
+    upload-dir: ${UPLOAD_DIR:uploads}
+    max-file-size-bytes: 5242880
+    max-files-per-complaint: 5
+  duplicate:
+    radius-meters: ${DUPLICATE_RADIUS_METERS:150}
+    window-days: ${DUPLICATE_WINDOW_DAYS:7}
+  verification:
+    # a resolution must include at least one photo of the fixed issue
+    require-resolution-photo: ${REQUIRE_RESOLUTION_PHOTO:true}
+    # citizen has this long to confirm/reopen before the complaint is auto-closed as UNVERIFIED (7 days)
+    window-minutes: ${VERIFY_WINDOW_MINUTES:10080}
+  maintenance:
+    # how often the accountability check runs (5 minutes)
+    interval-ms: ${MAINTENANCE_INTERVAL_MS:300000}
+  seed:
+    admin-email: ${ADMIN_EMAIL:admin@civicpulse.local}
+    admin-password: ${ADMIN_PASSWORD:Admin@123}
+    demo-citizen: ${SEED_DEMO_CITIZEN:true}

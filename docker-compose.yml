@@ -1,0 +1,47 @@
+# Option A: only the database ->  docker compose up -d db
+# Option B: everything        ->  docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: civicpulse-db
+    environment:
+      POSTGRES_DB: civicpulse
+      POSTGRES_USER: civicpulse
+      POSTGRES_PASSWORD: civicpulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U civicpulse"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: civicpulse-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/civicpulse
+      DB_USERNAME: civicpulse
+      DB_PASSWORD: civicpulse
+      JWT_SECRET: please-change-this-long-random-secret
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    container_name: civicpulse-frontend
+    depends_on: [backend]
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
+  uploads:
